@@ -21,11 +21,10 @@ import { PackageInfo } from "./PackageInfo";
 import { ReleasePanel, MarkdownContent } from "./ReleasePanel";
 import { deferred, Loading } from "./Deferred";
 import { CompareLoader } from "../services/comparison";
-const Comparison = deferred(
-  () =>
-    import("./Comparison").then((module) => ({ default: module.Comparison })),
-  "Loading comparison…",
-);
+const Comparison = deferred(async () => {
+  const { Comparison } = await import("./Comparison");
+  return { default: Comparison };
+}, "Loading comparison…");
 interface Props {
   compareVersions: CompareLoader;
   pkg: PackageData;
