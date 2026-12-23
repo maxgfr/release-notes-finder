@@ -5,6 +5,13 @@ export const theme = extendTheme({
       "::selection": { background: "teal.100", color: "gray.900" },
       "input, textarea": { caretColor: "teal.600" },
       a: { textUnderlineOffset: "0.15em" },
+      "@media (prefers-reduced-motion: reduce)": {
+        "*, *::before, *::after": {
+          animationDuration: "0.01ms !important",
+          animationIterationCount: "1 !important",
+          transitionDuration: "0.01ms !important",
+        },
+      },
     },
   },
   components: {
