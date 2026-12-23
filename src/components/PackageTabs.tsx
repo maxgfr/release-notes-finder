@@ -88,7 +88,6 @@ export function PackageTabs(props: Props) {
             <Tab>{version}</Tab>
             <CloseButton
               alignSelf="center"
-              size="sm"
               aria-label={`Close notes for ${version}`}
               onClick={() => {
                 if (active === `version:${version}`) props.onActive("versions");

@@ -127,6 +127,11 @@ export function FilterTab({
             <WrapItem key={version}>
               <Button
                 size="sm"
+                h="auto"
+                minH={8}
+                py={1}
+                whiteSpace="normal"
+                overflowWrap="anywhere"
                 variant="outline"
                 colorScheme="teal"
                 onClick={() => onClickVersion(version)}

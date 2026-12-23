@@ -183,7 +183,9 @@ export function RepositoryChanges({
                       +{file.additions} / −{file.deletions}
                     </Text>
                     {file.previousPath && (
-                      <Text>Previously {file.previousPath}</Text>
+                      <Text overflowWrap="anywhere">
+                        Previously {file.previousPath}
+                      </Text>
                     )}
                   </HStack>
                 </ListItem>

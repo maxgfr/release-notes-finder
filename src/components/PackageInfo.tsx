@@ -68,7 +68,9 @@ export const PackageInfo = ({
               >
                 Author
               </Text>
-              <Text fontSize="sm">{author}</Text>
+              <Text fontSize="sm" overflowWrap="anywhere">
+                {author}
+              </Text>
             </Box>
           )}
           {license && (
@@ -81,7 +83,9 @@ export const PackageInfo = ({
               >
                 License
               </Text>
-              <Text fontSize="sm">{license}</Text>
+              <Text fontSize="sm" overflowWrap="anywhere">
+                {license}
+              </Text>
             </Box>
           )}
         </HStack>
@@ -145,7 +149,13 @@ export const PackageInfo = ({
             </Text>
             <HStack spacing={2} wrap="wrap">
               {keywords.map((keyword) => (
-                <Badge key={keyword} colorScheme="gray" fontSize="xs">
+                <Badge
+                  key={keyword}
+                  colorScheme="gray"
+                  fontSize="xs"
+                  whiteSpace="normal"
+                  overflowWrap="anywhere"
+                >
                   {keyword}
                 </Badge>
               ))}

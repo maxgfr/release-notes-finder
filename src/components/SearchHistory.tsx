@@ -29,13 +29,18 @@ export function SearchHistory({
               <Button
                 variant="ghost"
                 size="sm"
+                h="auto"
+                minH={8}
+                py={1}
+                whiteSpace="normal"
+                overflowWrap="anywhere"
                 colorScheme="teal"
                 onClick={() => onSelect(name)}
               >
                 {name}
               </Button>
               <CloseButton
-                size="sm"
+                flexShrink={0}
                 aria-label={`Remove ${name} from history`}
                 onClick={() => onRemove(name)}
               />
