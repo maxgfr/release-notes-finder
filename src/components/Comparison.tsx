@@ -97,7 +97,7 @@ export function Comparison({
         if (id !== run.current || isAbort(error)) break;
         if (
           error instanceof ApiError &&
-          ["rate-limit", "auth", "forbidden"].includes(error.kind)
+          ["rate-limit", "auth", "forbidden", "repository"].includes(error.kind)
         ) {
           setMessage(error.message);
           break;

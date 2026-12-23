@@ -1,5 +1,11 @@
 export type ErrorKind =
-  "missing" | "network" | "invalid" | "auth" | "forbidden" | "rate-limit";
+  | "missing"
+  | "repository"
+  | "network"
+  | "invalid"
+  | "auth"
+  | "forbidden"
+  | "rate-limit";
 export class ApiError extends Error {
   constructor(
     message: string,

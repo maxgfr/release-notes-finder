@@ -1,4 +1,10 @@
-import { PackageData, record, text, tagFormats } from "../domain/package";
+import {
+  PackageData,
+  record,
+  Repository,
+  text,
+  tagFormats,
+} from "../domain/package";
 import { ApiClient, ApiError } from "./client";
 export interface ReleaseNotes {
   version: string;
@@ -15,7 +21,29 @@ export interface Changelog {
 }
 export class ReleaseService {
   private formats = new Map<string, number>();
+  private reachable = new Set<string>();
   constructor(private client: ApiClient) {}
+  /**
+   * GitHub answers 404 for a missing tag and for a repository that is private
+   * or gone. Asked once, when nothing was found, so that the two are not
+   * reported alike and an interval stops at the first version.
+   */
+  private async requireRepository(repo: Repository, signal?: AbortSignal) {
+    if (this.reachable.has(repo.url)) return;
+    try {
+      await this.client.get(
+        `https://api.github.com/repos/${repo.owner}/${repo.name}`,
+        signal,
+      );
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.kind !== "missing") throw error;
+      throw new ApiError(
+        `The GitHub repository ${repo.owner}/${repo.name} was not found. It may be private, renamed or deleted. If it is private, add a GitHub token that can read it.`,
+        "repository",
+      );
+    }
+    this.reachable.add(repo.url);
+  }
   async release(
     pkg: PackageData,
     version: string,
@@ -48,6 +76,7 @@ export class ReleaseService {
             "invalid",
           );
         this.formats.set(pkg.packageName, index);
+        this.reachable.add(repo.url);
         const body = text(data.body);
         return {
           version,
@@ -78,6 +107,7 @@ export class ReleaseService {
             "invalid",
           );
         this.formats.set(pkg.packageName, index);
+        this.reachable.add(repo.url);
         return {
           version,
           tag,
@@ -91,6 +121,7 @@ export class ReleaseService {
           throw error;
       }
     }
+    await this.requireRepository(repo, signal);
     return {
       version,
       body: "",
@@ -137,6 +168,7 @@ export class ReleaseService {
             throw error;
         }
       }
+    await this.requireRepository(repo, signal);
     return null;
   }
 }

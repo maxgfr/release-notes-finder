@@ -75,3 +75,28 @@ it("falls back to the root changelog and does not treat service errors as absent
   });
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+it("says that a repository is private or gone, for notes and changelog alike", async () => {
+  global.fetch = jest.fn(async () => missing);
+  const service = new ReleaseService(new ApiClient());
+  await expect(service.release(pkg, "1.0.0")).rejects.toMatchObject({
+    kind: "repository",
+    message: expect.stringContaining("owner/repo was not found"),
+  });
+  await expect(service.changelog(pkg)).rejects.toMatchObject({
+    kind: "repository",
+  });
+});
+it("asks only once whether the repository exists", async () => {
+  global.fetch = jest.fn(async (url: RequestInfo | URL) =>
+    String(url).endsWith("/repos/owner/repo") ? ok({}) : missing,
+  );
+  const service = new ReleaseService(new ApiClient());
+  expect((await service.release(pkg, "1.0.0")).status).toBe("missing");
+  expect((await service.release(pkg, "1.1.0")).status).toBe("missing");
+  expect(await service.changelog(pkg)).toBeNull();
+  expect(
+    (fetch as jest.Mock).mock.calls.filter(([url]) =>
+      String(url).endsWith("/repos/owner/repo"),
+    ),
+  ).toHaveLength(1);
+});
