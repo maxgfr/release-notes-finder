@@ -3,6 +3,7 @@ import {
   Box,
   Button,
   FormControl,
+  FormErrorMessage,
   FormLabel,
   HStack,
   Input,
@@ -15,6 +16,8 @@ export function GithubSettings({
 }) {
   const [draft, setDraft] = useState("");
   const [enabled, setEnabled] = useState(false);
+  // A space or a stray character from a paste cannot travel in a header: the request would fail as if offline.
+  const malformed = !!draft.trim() && !/^[\x21-\x7e]+$/.test(draft.trim());
   return (
     <Box as="details" my={4} maxW="600px">
       <Box as="summary" cursor="pointer" py={2}>
@@ -28,14 +31,14 @@ export function GithubSettings({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (draft.trim()) {
+          if (draft.trim() && !malformed) {
             onToken(draft.trim());
             setEnabled(true);
             setDraft("");
           }
         }}
       >
-        <FormControl>
+        <FormControl isInvalid={malformed}>
           <FormLabel htmlFor="github-token">GitHub token</FormLabel>
           <Input
             id="github-token"
@@ -46,9 +49,17 @@ export function GithubSettings({
             placeholder="Enter an optional token"
             onChange={(e) => setDraft(e.target.value)}
           />
+          <FormErrorMessage>
+            This is not a GitHub token: it contains a space or a character that
+            tokens never have. Copy it again.
+          </FormErrorMessage>
         </FormControl>
         <HStack mt={3}>
-          <Button type="submit" size="sm" isDisabled={!draft.trim()}>
+          <Button
+            type="submit"
+            size="sm"
+            isDisabled={!draft.trim() || malformed}
+          >
             {enabled ? "Replace token" : "Use token"}
           </Button>
           {enabled && (
