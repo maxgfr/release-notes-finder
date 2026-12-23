@@ -80,7 +80,7 @@ export function App() {
   React.useEffect(() => {
     document.title = pkg.packageName
       ? `${pkg.packageName} · Release notes finder`
-      : "Release notes finder";
+      : "Release notes finder: compare npm package versions";
   }, [pkg.packageName]);
   React.useEffect(() => {
     if (!pkg.packageName) return;
@@ -281,7 +281,10 @@ export function App() {
       )}
       {packages.packageStatus.status === "idle" && (
         <Text textAlign="center" my={8}>
-          Find a package to browse versions and read its release notes.
+          Find a package to browse versions and read its release notes.{" "}
+          <Link href="about/" color="teal.600" _dark={{ color: "teal.200" }}>
+            How it works
+          </Link>
         </Text>
       )}
     </Box>

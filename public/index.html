@@ -1,14 +1,11 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+    <link rel="icon" href="%PUBLIC_URL%/icon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="%PUBLIC_URL%/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
-    <meta
-      name="description"
-      content="An utility to find versions of a npm package with their release notes on Github"
-    />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
     <!--
       manifest.json provides metadata used when your web app is installed on a
@@ -24,10 +21,63 @@
       work correctly both with client-side routing and a non-root public URL.
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
-    <title>Release notes finder</title>
+    <title>Release notes finder: compare npm package versions</title>
+    <meta
+      name="description"
+      content="Read the GitHub release notes and the changelog of a public npm package, and see what changed between two versions before you upgrade. Free, with no account."
+    />
+    <link rel="canonical" href="https://release-notes-finder.maxgfr.fr/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Release notes finder" />
+    <meta
+      property="og:title"
+      content="Release notes finder: compare npm package versions"
+    />
+    <meta
+      property="og:description"
+      content="Read the GitHub release notes and the changelog of a public npm package, and see what changed between two versions before you upgrade. Free, with no account."
+    />
+    <meta property="og:url" content="https://release-notes-finder.maxgfr.fr/" />
+    <meta
+      property="og:image"
+      content="https://release-notes-finder.maxgfr.fr/og.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Release notes finder",
+        "url": "https://release-notes-finder.maxgfr.fr/",
+        "description": "Read the GitHub release notes and the changelog of a public npm package, and see what changed between two versions before you upgrade. Free, with no account.",
+        "image": "https://release-notes-finder.maxgfr.fr/og.png",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["en"],
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "sameAs": "https://github.com/maxgfr/release-notes-finder",
+        "author": {
+          "@type": "Person",
+          "name": "Maxime Golfier",
+          "url": "https://maxgfr.fr/"
+        }
+      }
+    </script>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>
+      <h1>Release notes finder</h1>
+      <p>
+        Type the name of an npm package to read its release notes and see what
+        changed between two versions. You need to enable JavaScript to run this
+        app.
+      </p>
+      <p><a href="about/">How it works and what it can miss</a></p>
+    </noscript>
     <div id="root"></div>
     <!--
       This HTML file is a template.
