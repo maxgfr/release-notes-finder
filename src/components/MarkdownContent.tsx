@@ -1,42 +1,15 @@
-import { Box, Heading } from "@chakra-ui/react";
+import { memo, useMemo, useState } from "react";
+import { Box, Button, Heading } from "@chakra-ui/react";
 import ChakraUIRenderer from "chakra-ui-markdown-renderer";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
+import { resolveMarkdownUrl, splitMarkdown } from "../domain/markdown";
 const components = ChakraUIRenderer();
-export const resolveMarkdownUrl = (
-  value: string,
-  baseUrl: string,
-  image = false,
-) => {
-  if (!value.trim()) return "";
-  try {
-    const url = new URL(value, baseUrl || window.location.href);
-    if (
-      !["https:", "http:", ...(image ? [] : ["mailto:"])].includes(url.protocol)
-    )
-      return "";
-    if (
-      image &&
-      url.hostname === "github.com" &&
-      url.pathname.includes("/blob/")
-    ) {
-      url.hostname = "raw.githubusercontent.com";
-      url.pathname = url.pathname.replace("/blob/", "/");
-    }
-    return url.href;
-  } catch {
-    return "";
-  }
-};
-export default function MarkdownContent({
-  body,
-  baseUrl,
-}: {
-  body: string;
-  baseUrl: string;
-}) {
+function MarkdownContent({ body, baseUrl }: { body: string; baseUrl: string }) {
+  const [whole, setWhole] = useState(false);
+  const [first, rest] = useMemo(() => splitMarkdown(body), [body]);
   return (
     <Box
       maxW="75ch"
@@ -44,7 +17,8 @@ export default function MarkdownContent({
       sx={{
         "pre, table": { maxWidth: "100%", overflowX: "auto" },
         table: { display: "block" },
-        img: { maxWidth: "100%" },
+        // Inline code is an inline block: without a limit, one long word is as wide as it is long.
+        "img, code": { maxWidth: "100%" },
         a: { textDecoration: "underline", textUnderlineOffset: "0.15em" },
       }}
     >
@@ -83,8 +57,16 @@ export default function MarkdownContent({
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw, rehypeSanitize]}
       >
-        {body}
+        {whole ? body : first}
       </ReactMarkdown>
+      {rest > 0 && !whole && (
+        <Button mt={6} onClick={() => setWhole(true)}>
+          Show older entries ({Math.ceil(rest / 1000).toLocaleString("en-US")}{" "}
+          KB more)
+        </Button>
+      )}
     </Box>
   );
 }
+// Parsing a long document again for each key typed in the search box would freeze the page.
+export default memo(MarkdownContent);

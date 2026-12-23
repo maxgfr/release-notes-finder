@@ -47,7 +47,7 @@ Existing `?q=react` links remain supported:
 
 Successful HTTP responses are cached in memory for five minutes, with a limit of 200 responses / approximately 20 MiB of serialized text. Oversized responses are not cached. **Refresh package** invalidates the cache and reloads the package. Changing the token purges GitHub data.
 
-Markdown is loaded only when needed, supports tables and sanitized HTML, and resolves relative links from the repository. Scripts, embedded frames and unsafe URLs are removed. A release with an empty body, a Git tag without a release and missing notes are reported separately.
+Markdown is loaded only when needed, supports tables and sanitized HTML, and resolves relative links from the repository. Scripts, embedded frames and unsafe URLs are removed. A release with an empty body, a Git tag without a release, missing notes and a repository that is private or gone are reported separately. A changelog over about 150 KB opens on its newest entries, with a button for the rest.
 
 ## Development
 
