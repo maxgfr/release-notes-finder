@@ -1,13 +1,13 @@
 {
   "files": {
-    "main.js": "/release-notes-finder/static/js/main.fa4bd2e5.js",
+    "main.js": "/release-notes-finder/static/js/main.f677316a.js",
     "static/js/268.9743a0ff.chunk.js": "/release-notes-finder/static/js/268.9743a0ff.chunk.js",
     "static/js/83.208781ef.chunk.js": "/release-notes-finder/static/js/83.208781ef.chunk.js",
     "static/js/453.b1d4795e.chunk.js": "/release-notes-finder/static/js/453.b1d4795e.chunk.js",
     "static/js/919.e7ca0453.chunk.js": "/release-notes-finder/static/js/919.e7ca0453.chunk.js",
     "static/js/39.d3cddf20.chunk.js": "/release-notes-finder/static/js/39.d3cddf20.chunk.js",
     "index.html": "/release-notes-finder/index.html",
-    "main.fa4bd2e5.js.map": "/release-notes-finder/static/js/main.fa4bd2e5.js.map",
+    "main.f677316a.js.map": "/release-notes-finder/static/js/main.f677316a.js.map",
     "268.9743a0ff.chunk.js.map": "/release-notes-finder/static/js/268.9743a0ff.chunk.js.map",
     "83.208781ef.chunk.js.map": "/release-notes-finder/static/js/83.208781ef.chunk.js.map",
     "453.b1d4795e.chunk.js.map": "/release-notes-finder/static/js/453.b1d4795e.chunk.js.map",
@@ -15,6 +15,6 @@
     "39.d3cddf20.chunk.js.map": "/release-notes-finder/static/js/39.d3cddf20.chunk.js.map"
   },
   "entrypoints": [
-    "static/js/main.fa4bd2e5.js"
+    "static/js/main.f677316a.js"
   ]
 }
