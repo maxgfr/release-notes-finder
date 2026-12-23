@@ -90,3 +90,14 @@ it("keeps both searches when two tabs save before either hears of the other", ()
     JSON.parse(localStorage.getItem("release-notes-finder-history")!),
   ).toEqual(["vue", "react"]);
 });
+it("asks npm again after an answer that was not a package", async () => {
+  global.fetch = jest
+    .fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => ({}) })
+    .mockResolvedValue(response("react"));
+  const { result } = renderHook(usePackageSearch);
+  await act(async () => result.current.searchPackage("react"));
+  expect(result.current.packageStatus.status).toBe("error");
+  await act(async () => result.current.searchPackage("react"));
+  expect(result.current.packageStatus.status).toBe("success");
+});

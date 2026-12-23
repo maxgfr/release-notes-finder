@@ -89,13 +89,19 @@ export function usePackageSearch() {
       try {
         if (refresh) client.clear();
         const { signal } = lifetime.current;
-        const fetchPackage = (requested: string) =>
-          client.get(
-            `https://registry.npmjs.org/${encodeURIComponent(requested)}`,
-            signal,
-          );
+        const fetchPackage = async (requested: string) => {
+          const url = `https://registry.npmjs.org/${encodeURIComponent(requested)}`;
+          const data = await client.get(url, signal);
+          try {
+            return normalizePackage(data, requested);
+          } catch (error) {
+            // Kept, a broken answer would be what every retry reads again.
+            client.clear(url);
+            throw error;
+          }
+        };
         const lowercase = name.toLowerCase();
-        const data = await fetchPackage(name).catch((error) => {
+        const pkg = await fetchPackage(name).catch((error) => {
           // "React", as a phone keyboard writes it, is not a package. react is.
           if (
             lowercase !== name &&
@@ -105,7 +111,6 @@ export function usePackageSearch() {
             return fetchPackage(lowercase);
           throw error;
         });
-        const pkg = normalizePackage(data, name);
         if (id !== sequence.current) return;
         pkgRef.current = pkg;
         setPackageData(pkg);
