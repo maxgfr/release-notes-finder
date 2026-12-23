@@ -101,3 +101,17 @@ it("reports unavailable references and malformed API data as errors", async () =
     kind: "invalid",
   });
 });
+it("compares the tags when npm recorded a commit that was never pushed", async () => {
+  global.fetch = jest.fn(async (url: RequestInfo | URL) => {
+    const address = String(url);
+    if (address.includes("/compare/v1.0.0...v2.0.0")) return ok(result);
+    if (address.includes("/compare/"))
+      return { ok: false, status: 404 } as Response;
+    return ok({ tag_name: address.split("/").pop(), body: "" });
+  });
+  const data = await service().compare(pkg, "1.0.0", "2.0.0");
+  expect(data.url).toBe(
+    "https://github.com/owner/repo/compare/v1.0.0...v2.0.0",
+  );
+  expect(data).toMatchObject({ base: "v1.0.0", head: "v2.0.0" });
+});

@@ -55,9 +55,7 @@ export class ComparisonService {
         "This package has no linked GitHub repository. Published release notes may still describe the upgrade.",
         "missing",
       );
-    const resolve = async (version: string) => {
-      const sha = pkg.gitHeads?.[version];
-      if (sha) return sha;
+    const resolveTag = async (version: string) => {
       const release = await this.releases.release(pkg, version, signal);
       if (!release.tag)
         throw new ApiError(
@@ -66,15 +64,35 @@ export class ComparisonService {
         );
       return release.tag;
     };
-    const base = refs?.base || (await resolve(from));
-    const head = refs?.head || (await resolve(to));
-    const range = `${encodeURIComponent(base)}...${encodeURIComponent(head)}`;
-    const data = record(
-      await this.client.get(
-        `https://api.github.com/repos/${repo.owner}/${repo.name}/compare/${range}?per_page=100&page=${page}`,
+    const resolve = async (version: string) =>
+      pkg.gitHeads?.[version] || resolveTag(version);
+    let base = refs?.base || (await resolve(from));
+    let head = refs?.head || (await resolve(to));
+    const rangeOf = () =>
+      `${encodeURIComponent(base)}...${encodeURIComponent(head)}`;
+    const request = () =>
+      this.client.get(
+        `https://api.github.com/repos/${repo.owner}/${repo.name}/compare/${rangeOf()}?per_page=100&page=${page}`,
         signal,
-      ),
-    );
+      );
+    let answer: unknown;
+    try {
+      answer = await request();
+    } catch (error) {
+      // npm records the commit a version was published from, pushed or not. Its tag is in the repository.
+      if (
+        refs ||
+        !(pkg.gitHeads?.[from] || pkg.gitHeads?.[to]) ||
+        !(error instanceof ApiError) ||
+        error.kind !== "missing"
+      )
+        throw error;
+      base = await resolveTag(from);
+      head = await resolveTag(to);
+      answer = await request();
+    }
+    const range = rangeOf();
+    const data = record(answer);
     if (
       !Array.isArray(data.commits) ||
       !["ahead", "behind", "diverged", "identical"].includes(data.status) ||
