@@ -28,6 +28,9 @@ interface CacheEntry {
 }
 const TTL = 5 * 60 * 1000;
 const MAX_BYTES = 20 * 1024 * 1024;
+const ANSWER_TIMEOUT = 20000;
+/** Next.js alone is 2.4 MB compressed: on a slow phone the body takes longer than any answer should. */
+const BODY_TIMEOUT = 120000;
 
 /** One application session. GitHub requests are serialized; credentials never enter cache keys. */
 export class ApiClient {
@@ -104,7 +107,7 @@ export class ApiClient {
     const cancel = () => controller.abort();
     signal?.addEventListener("abort", cancel, { once: true });
     this.controllers.add(controller);
-    const timeout = setTimeout(cancel, 20000);
+    let timeout = setTimeout(cancel, ANSWER_TIMEOUT);
     try {
       const headers: Record<string, string> = {
         Accept: github ? "application/vnd.github+json" : "application/json",
@@ -116,6 +119,8 @@ export class ApiClient {
         credentials: "omit",
         referrerPolicy: "no-referrer",
       });
+      clearTimeout(timeout);
+      timeout = setTimeout(cancel, BODY_TIMEOUT);
       if (!response.ok) {
         if (github && (response.status === 403 || response.status === 429)) {
           const retry = response.headers?.get("retry-after");
@@ -154,7 +159,7 @@ export class ApiClient {
             "forbidden",
           );
         }
-        if (response.status === 401)
+        if (github && response.status === 401)
           throw new ApiError(
             "GitHub rejected the token. Replace or remove it and retry.",
             "auth",
@@ -174,7 +179,9 @@ export class ApiClient {
       let value: unknown;
       try {
         value = await response.json();
-      } catch {
+      } catch (error) {
+        // Cut short, by the timeout or the network, is not a malformed answer.
+        if (!(error instanceof SyntaxError)) throw error;
         throw new ApiError(
           "The service returned invalid JSON. Try again.",
           "invalid",

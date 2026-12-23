@@ -126,3 +126,51 @@ it("does not issue already-cancelled requests", async () => {
   ).rejects.toMatchObject({ name: "AbortError" });
   expect(fetch).not.toHaveBeenCalled();
 });
+it("lets a large document take longer to arrive than an answer may take to start", async () => {
+  jest.useFakeTimers();
+  try {
+    global.fetch = jest.fn(
+      async (_url: RequestInfo | URL, init?: RequestInit) =>
+        ({
+          ok: true,
+          json: () =>
+            new Promise((resolve, reject) => {
+              setTimeout(() => resolve({ name: "next" }), 60000);
+              init?.signal?.addEventListener("abort", () =>
+                reject(new DOMException("Aborted", "AbortError")),
+              );
+            }),
+        }) as Response,
+    );
+    const answer = new ApiClient()
+      .get("https://registry.npmjs.org/next")
+      .catch((error) => error);
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+    jest.advanceTimersByTime(60000);
+    expect(await answer).toEqual({ name: "next" });
+  } finally {
+    jest.useRealTimers();
+  }
+});
+it("says a connection was lost when a document is cut short, not that its data is invalid", async () => {
+  global.fetch = jest.fn(
+    async () =>
+      ({
+        ok: true,
+        json: async () => {
+          throw new TypeError("network error");
+        },
+      }) as unknown as Response,
+  );
+  await expect(
+    new ApiClient().get("https://registry.npmjs.org/a"),
+  ).rejects.toMatchObject({ kind: "network" });
+});
+it("does not blame the GitHub token for an answer of npm", async () => {
+  global.fetch = jest.fn(async () => failure(401));
+  await expect(
+    new ApiClient().get("https://registry.npmjs.org/a"),
+  ).rejects.toMatchObject({
+    message: "The npm service returned HTTP 401. Try again.",
+  });
+});
