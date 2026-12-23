@@ -21,7 +21,8 @@ export interface Changelog {
 }
 export class ReleaseService {
   private formats = new Map<string, number>();
-  private reachable = new Set<string>();
+  /** The repositories that answered, and with which access. */
+  private reachable = new Map<string, number>();
   constructor(private client: ApiClient) {}
   /**
    * GitHub answers 404 for a missing tag and for a repository that is private
@@ -29,7 +30,7 @@ export class ReleaseService {
    * reported alike and an interval stops at the first version.
    */
   private async requireRepository(repo: Repository, signal?: AbortSignal) {
-    if (this.reachable.has(repo.url)) return;
+    if (this.reachable.get(repo.url) === this.client.access) return;
     try {
       await this.client.get(
         `https://api.github.com/repos/${repo.owner}/${repo.name}`,
@@ -42,7 +43,7 @@ export class ReleaseService {
         "repository",
       );
     }
-    this.reachable.add(repo.url);
+    this.reachable.set(repo.url, this.client.access);
   }
   async release(
     pkg: PackageData,
@@ -76,7 +77,7 @@ export class ReleaseService {
             "invalid",
           );
         this.formats.set(pkg.packageName, index);
-        this.reachable.add(repo.url);
+        this.reachable.set(repo.url, this.client.access);
         const body = text(data.body);
         return {
           version,
@@ -107,7 +108,7 @@ export class ReleaseService {
             "invalid",
           );
         this.formats.set(pkg.packageName, index);
-        this.reachable.add(repo.url);
+        this.reachable.set(repo.url, this.client.access);
         return {
           version,
           tag,

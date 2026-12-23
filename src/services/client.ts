@@ -42,6 +42,10 @@ export class ApiClient {
   private pauseUntil = 0;
   private controllers = new Set<AbortController>();
   private cacheBytes = 0;
+  /** Changes with the token: what was reachable before may not be any more. */
+  get access() {
+    return this.generation;
+  }
   setToken(token: string) {
     this.token = token.trim();
     this.generation++;

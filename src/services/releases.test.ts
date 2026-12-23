@@ -100,3 +100,18 @@ it("asks only once whether the repository exists", async () => {
     ),
   ).toHaveLength(1);
 });
+it("notices that a private repository is out of reach once the token is removed", async () => {
+  global.fetch = jest.fn(async (_url: RequestInfo | URL, init?: RequestInit) =>
+    (init?.headers as Record<string, string>).Authorization
+      ? ok({ tag_name: "v1.0.0", body: "# Notes" })
+      : missing,
+  );
+  const client = new ApiClient();
+  const service = new ReleaseService(client);
+  client.setToken("test-only-placeholder");
+  expect((await service.release(pkg, "1.0.0")).status).toBe("notes");
+  client.setToken("");
+  await expect(service.release(pkg, "1.1.0")).rejects.toMatchObject({
+    kind: "repository",
+  });
+});
