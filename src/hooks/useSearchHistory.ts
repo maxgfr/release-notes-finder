@@ -27,6 +27,14 @@ export function useSearchHistory() {
       /* History stays usable in memory. */
     }
   }, [searchHistory]);
+  useEffect(() => {
+    // Another tab saved its searches: without them, this one would write its own older list over theirs.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === KEY) setSearchHistory(read());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
   const addToHistory = useCallback((name: string) => {
     const normalized = normalizeName(name);
     if (isPackageName(normalized))

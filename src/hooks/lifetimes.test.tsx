@@ -45,7 +45,7 @@ it("ignores autocomplete responses after dismissal and unmount", async () => {
 it("preserves multiple history updates in the same event and tolerates unavailable storage", () => {
   const { result } = renderHook(useSearchHistory);
   act(() => {
-    result.current.addToHistory(" REACT ");
+    result.current.addToHistory(" react ");
     result.current.addToHistory("next");
   });
   expect(result.current.searchHistory).toEqual(["next", "react"]);

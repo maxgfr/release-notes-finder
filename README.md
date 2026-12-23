@@ -6,7 +6,7 @@ Browse npm package versions and their GitHub release notes, or read the changes 
 
 ## Features
 
-- Package autocomplete, keyboard navigation and ten recent searches stored locally.
+- Package autocomplete, keyboard navigation and ten recent searches stored locally. A pasted `name@version` or npm page address works too.
 - SemVer sorting, text and major/minor/patch filters, latest per major, and optional prereleases. Lists show 50 versions per page.
 - Release-note tabs, a package information panel, and an on-demand changelog reader.
 - Repository detection for HTTPS, SSH and GitHub shorthand, including scoped packages and monorepo directories.

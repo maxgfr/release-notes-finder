@@ -20,7 +20,7 @@ import { useSearchHistory } from "./hooks/useSearchHistory";
 import { useNpmSearch } from "./hooks/useNpmSearch";
 import { usePackageSearch } from "./hooks/usePackageSearch";
 import { Navigation, navigationUrl, readNavigation } from "./domain/navigation";
-import { normalizeName } from "./domain/package";
+import { parsePackageInput } from "./domain/package";
 export function App() {
   const [navigation, setNavigation] = React.useState(readNavigation);
   const navigationRef = React.useRef(navigation);
@@ -78,6 +78,11 @@ export function App() {
     if (pkg.packageName) addToHistory(pkg.packageName);
   }, [pkg.packageName, addToHistory]);
   React.useEffect(() => {
+    document.title = pkg.packageName
+      ? `${pkg.packageName} · Release notes finder`
+      : "Release notes finder";
+  }, [pkg.packageName]);
+  React.useEffect(() => {
     if (!pkg.packageName) return;
     if (navigation.from || navigation.to) setActive("compare");
     else if (navigation.version && pkg.versions.includes(navigation.version)) {
@@ -93,19 +98,19 @@ export function App() {
     fetchVersionReleaseNotes,
   ]);
   const search = (value = input) => {
-    const name = normalizeName(value);
+    const { name, version } = parsePackageInput(value);
     clearSuggestions();
     setInput(name);
     if (name === navigation.q) {
       setActive("versions");
       void searchPackage(name);
     }
-    navigate({ q: name, version: "", from: "", to: "" });
+    navigate({ q: name, version, from: "", to: "" });
   };
   const historySuggestions = React.useMemo(
     () =>
       history.searchHistory.filter((v) =>
-        v.includes(input.toLowerCase().trim()),
+        v.toLowerCase().includes(input.toLowerCase().trim()),
       ),
     [history.searchHistory, input],
   );

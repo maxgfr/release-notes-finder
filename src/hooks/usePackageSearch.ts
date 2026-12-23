@@ -6,7 +6,7 @@ import {
   normalizePackage,
   PackageData,
 } from "../domain/package";
-import { ApiClient, errorMessage, isAbort } from "../services/client";
+import { ApiClient, ApiError, errorMessage, isAbort } from "../services/client";
 import { Changelog, ReleaseNotes, ReleaseService } from "../services/releases";
 import { ComparisonService, CompareLoader } from "../services/comparison";
 export type Resource<T> = {
@@ -88,10 +88,23 @@ export function usePackageSearch() {
       setPackageStatus({ status: "loading" });
       try {
         if (refresh) client.clear();
-        const data = await client.get(
-          `https://registry.npmjs.org/${encodeURIComponent(name)}`,
-          lifetime.current.signal,
-        );
+        const { signal } = lifetime.current;
+        const fetchPackage = (requested: string) =>
+          client.get(
+            `https://registry.npmjs.org/${encodeURIComponent(requested)}`,
+            signal,
+          );
+        const lowercase = name.toLowerCase();
+        const data = await fetchPackage(name).catch((error) => {
+          // "React", as a phone keyboard writes it, is not a package. react is.
+          if (
+            lowercase !== name &&
+            error instanceof ApiError &&
+            error.kind === "missing"
+          )
+            return fetchPackage(lowercase);
+          throw error;
+        });
         const pkg = normalizePackage(data, name);
         if (id !== sequence.current) return;
         pkgRef.current = pkg;

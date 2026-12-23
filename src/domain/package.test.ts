@@ -1,6 +1,9 @@
 import {
   filterVersions,
+  isPackageName,
+  normalizeName,
   normalizePackage,
+  parsePackageInput,
   parseRepository,
   tagFormats,
   versionRange,
@@ -124,4 +127,42 @@ it("roundtrips shared links without credentials and retains the deployed path", 
   expect(readNavigation(new URL(navigationUrl(state)).search)).toEqual(state);
   expect(readNavigation("?q=react&view=invalid").view).toBe("changes");
   expect(readNavigation("?q=react&from=1.0.0&version=2.0.0").version).toBe("");
+});
+it("keeps the case of a name, which npm uses to tell two packages apart", () => {
+  expect(normalizeName(" JSONStream ")).toBe("JSONStream");
+  expect(isPackageName("JSONStream")).toBe(true);
+  expect(readNavigation("?q=JSONStream").q).toBe("JSONStream");
+});
+it.each([
+  ["react", "react", ""],
+  [" @babel/core ", "@babel/core", ""],
+  ["react@18.2.0", "react", "18.2.0"],
+  ["@babel/core@7.0.0", "@babel/core", "7.0.0"],
+  ["react@latest", "react", ""],
+  ["https://www.npmjs.com/package/react", "react", ""],
+  ["npmjs.com/package/@babel/core/", "@babel/core", ""],
+  ["https://www.npmjs.com/package/react/v/18.2.0", "react", "18.2.0"],
+  [
+    "https://www.npmjs.com/package/%40babel%2Fcore/v/7.0.0?activeTab=code",
+    "@babel/core",
+    "7.0.0",
+  ],
+  ["https://www.npmjs.com/package/@scope/v/v/1.0.0", "@scope/v", "1.0.0"],
+])("reads the package pasted as %s", (value, name, version) => {
+  expect(parsePackageInput(value)).toEqual({ name, version });
+});
+it("does not take another address, or a broken one, for a package", () => {
+  for (const value of [
+    "https://evil.test/npmjs.com/package/react",
+    "https://www.npmjs.com/package/%E0%A4%A",
+  ])
+    expect(isPackageName(parsePackageInput(value).name)).toBe(false);
+});
+it("says that a package was unpublished", () => {
+  expect(() =>
+    normalizePackage(
+      { name: "gone", time: { unpublished: { versions: ["1.0.0"] } } },
+      "gone",
+    ),
+  ).toThrow("unpublished from npm");
 });

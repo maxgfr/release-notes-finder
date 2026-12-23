@@ -53,3 +53,31 @@ it("keeps the newest package when requests finish out of order", async () => {
   });
   expect(result.current.packageData.packageName).toBe("new-package");
 });
+it("opens JSONStream itself, and react for a name typed as React", async () => {
+  global.fetch = jest.fn(async (url: RequestInfo | URL) => {
+    const name = String(url).split("/").pop()!;
+    return name === "React"
+      ? ({ ok: false, status: 404 } as Response)
+      : response(name);
+  });
+  const { result } = renderHook(usePackageSearch);
+  await act(async () => result.current.searchPackage("JSONStream"));
+  expect(result.current.packageData.packageName).toBe("JSONStream");
+  await act(async () => result.current.searchPackage("React"));
+  expect(result.current.packageData.packageName).toBe("react");
+});
+it("keeps the searches that another tab saved", () => {
+  const key = "release-notes-finder-history";
+  const { result } = renderHook(useSearchHistory);
+  act(() => result.current.addToHistory("react"));
+  localStorage.setItem(key, JSON.stringify(["vue", "react"]));
+  act(() => {
+    window.dispatchEvent(new StorageEvent("storage", { key }));
+  });
+  act(() => result.current.addToHistory("next"));
+  expect(JSON.parse(localStorage.getItem(key)!)).toEqual([
+    "next",
+    "vue",
+    "react",
+  ]);
+});

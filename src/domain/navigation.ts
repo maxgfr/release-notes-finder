@@ -11,7 +11,7 @@ export function readNavigation(search = window.location.search): Navigation {
   const from = params.get("from") || "";
   const to = params.get("to") || "";
   return {
-    q: (params.get("q") || "").trim().toLowerCase(),
+    q: (params.get("q") || "").trim(),
     version: from || to ? "" : params.get("version") || "",
     from,
     to,

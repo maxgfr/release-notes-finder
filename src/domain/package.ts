@@ -80,14 +80,45 @@ export function parseRepository(
     return;
   }
 }
-export const normalizeName = (name: string) => name.trim().toLowerCase();
+/** Case is kept: npm still serves older names such as JSONStream, and jsonstream is another package. */
+export const normalizeName = (name: string) => name.trim();
 export const isPackageName = (name: string) =>
-  /^(?:@[a-z0-9._~-]+\/)?[a-z0-9._~-]+$/.test(name) && name.length <= 214;
+  /^(?:@[a-z0-9._~-]+\/)?[a-z0-9._~-]+$/i.test(name) && name.length <= 214;
+/** What a person pastes: a name, name@version, or the address of a package page on npm. */
+export function parsePackageInput(value: string): {
+  name: string;
+  version: string;
+} {
+  let source = value.trim();
+  const page = /^(?:https?:\/\/)?(?:www\.)?npmjs\.com\/package\/([^?#]+)/i.exec(
+    source,
+  );
+  if (page) {
+    try {
+      source = decodeURIComponent(page[1])
+        .replace(/\/v\/([^/]+)\/?$/, "@$1")
+        .replace(/\/+$/, "");
+    } catch {
+      /* Not an address npm would serve: reported as an invalid name. */
+    }
+  }
+  const at = source.indexOf("@", 1);
+  if (at === -1) return { name: source, version: "" };
+  const version = source.slice(at + 1).trim();
+  return {
+    name: source.slice(0, at),
+    version: valid(version) ? version : "",
+  };
+}
 export function normalizePackage(
   value: unknown,
   requestedName: string,
 ): PackageData {
   const data = record(value);
+  if (!data.versions && record(data.time).unpublished)
+    throw new Error(
+      "This package was unpublished from npm. It has no versions left to show.",
+    );
   if (
     !data.versions ||
     typeof data.versions !== "object" ||
