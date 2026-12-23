@@ -126,6 +126,22 @@ test("keyboard search, filters, stable tabs, history and source links", async ({
     .click();
   await expect(page.getByText("Recent searches")).toHaveCount(0);
 });
+test("the suggestion list leaves the Search button free", async ({ page }) => {
+  await mockApis(page);
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "npm package" }).fill("example");
+  await expect(page.getByRole("option", { name: /example/ })).toBeVisible();
+  // One real click: it fails when anything lies over the button.
+  await page
+    .getByRole("button", { name: "Search", exact: true })
+    .click({ timeout: 5000 });
+  await expect(
+    page.getByRole("listbox", { name: "Package suggestions" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("tab", { name: "Versions", exact: true }),
+  ).toBeVisible();
+});
 test("loads comparison links, both views, empty notes and browser navigation", async ({
   page,
 }) => {

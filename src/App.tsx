@@ -139,14 +139,6 @@ export function App() {
           onSelectSuggestion={search}
           onDismiss={clearSuggestions}
         />
-        <Button
-          colorScheme="teal"
-          onClick={() => search()}
-          my={4}
-          isDisabled={!input.trim()}
-        >
-          Search
-        </Button>
         <SearchHistory
           history={history.searchHistory}
           onSelect={search}
