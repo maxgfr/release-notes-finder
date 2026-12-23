@@ -142,7 +142,10 @@ export function Comparison({
   const completed = visible.filter(
     (v) => notes[v]?.status === "success",
   ).length;
-  const unresolved = versions.filter((v) => notes[v]?.status !== "success");
+  // Notes read before, in their own tab, are loaded but not shown here yet.
+  const unfinished = versions.filter(
+    (v) => notes[v]?.status !== "success" || !visible.includes(v),
+  );
   const missing = visible.filter(
     (v) => notes[v]?.status === "success" && notes[v]?.data?.status !== "notes",
   ).length;
@@ -248,8 +251,8 @@ export function Comparison({
               </Button>
             ) : (
               <>
-                {unresolved.length > 0 && (
-                  <Button onClick={() => void loadBatch(unresolved, true)}>
+                {unfinished.length > 0 && (
+                  <Button onClick={() => void loadBatch(unfinished, true)}>
                     Resume / retry unfinished
                   </Button>
                 )}
