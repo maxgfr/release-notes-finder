@@ -81,3 +81,12 @@ it("keeps the searches that another tab saved", () => {
     "react",
   ]);
 });
+it("keeps both searches when two tabs save before either hears of the other", () => {
+  const one = renderHook(useSearchHistory);
+  const two = renderHook(useSearchHistory);
+  act(() => one.result.current.addToHistory("react"));
+  act(() => two.result.current.addToHistory("vue"));
+  expect(
+    JSON.parse(localStorage.getItem("release-notes-finder-history")!),
+  ).toEqual(["vue", "react"]);
+});

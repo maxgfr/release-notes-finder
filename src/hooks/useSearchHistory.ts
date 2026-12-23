@@ -18,34 +18,46 @@ const read = (): string[] => {
     return [];
   }
 };
+const write = (history: string[]) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(history));
+    return true;
+  } catch {
+    return false;
+  }
+};
 export function useSearchHistory() {
   const [searchHistory, setSearchHistory] = useState<string[]>(read);
+  /**
+   * Each change is made to the list in storage, not to the one on screen:
+   * another tab may have saved its own since, and would lose it.
+   */
+  const update = useCallback((change: (history: string[]) => string[]) => {
+    const next = change(read());
+    if (write(next)) setSearchHistory(next);
+    // History stays usable in memory.
+    else setSearchHistory(change);
+  }, []);
   useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(searchHistory));
-    } catch {
-      /* History stays usable in memory. */
-    }
-  }, [searchHistory]);
-  useEffect(() => {
-    // Another tab saved its searches: without them, this one would write its own older list over theirs.
     const onStorage = (event: StorageEvent) => {
       if (event.key === KEY) setSearchHistory(read());
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
-  const addToHistory = useCallback((name: string) => {
-    const normalized = normalizeName(name);
-    if (isPackageName(normalized))
-      setSearchHistory((prev) =>
-        [normalized, ...prev.filter((v) => v !== normalized)].slice(0, 10),
-      );
-  }, []);
+  const addToHistory = useCallback(
+    (name: string) => {
+      const normalized = normalizeName(name);
+      if (isPackageName(normalized))
+        update((history) =>
+          [normalized, ...history.filter((v) => v !== normalized)].slice(0, 10),
+        );
+    },
+    [update],
+  );
   const removeFromHistory = useCallback(
-    (name: string) =>
-      setSearchHistory((prev) => prev.filter((v) => v !== name)),
-    [],
+    (name: string) => update((history) => history.filter((v) => v !== name)),
+    [update],
   );
   return { searchHistory, addToHistory, removeFromHistory };
 }
