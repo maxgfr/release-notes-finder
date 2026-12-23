@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>How to see what changed between two npm versions</title>
+<meta name="description" content="How Release notes finder gathers the notes, commits and changelog of an npm package between two versions, what it needs from GitHub, and what it can miss.">
+<link rel="canonical" href="https://release-notes-finder.maxgfr.fr/about/">
+<link rel="alternate" hreflang="en" href="https://release-notes-finder.maxgfr.fr/about/">
+<link rel="alternate" hreflang="fr" href="https://release-notes-finder.maxgfr.fr/about/fr/">
+<link rel="alternate" hreflang="x-default" href="https://release-notes-finder.maxgfr.fr/about/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Release notes finder">
+<meta property="og:title" content="How to see what changed between two npm versions">
+<meta property="og:description" content="How Release notes finder gathers the notes, commits and changelog of an npm package between two versions, what it needs from GitHub, and what it can miss.">
+<meta property="og:url" content="https://release-notes-finder.maxgfr.fr/about/">
+<meta property="og:image" content="https://release-notes-finder.maxgfr.fr/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Release notes finder","url":"https://release-notes-finder.maxgfr.fr/","description":"How Release notes finder gathers the notes, commits and changelog of an npm package between two versions, what it needs from GitHub, and what it can miss.","image":"https://release-notes-finder.maxgfr.fr/og.png","applicationCategory":"DeveloperApplication","operatingSystem":"Any","inLanguage":["en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":"https://github.com/maxgfr/release-notes-finder","author":{"@type":"Person","name":"Maxime Golfier","url":"https://maxgfr.fr/"}}</script>
+<link rel="icon" href="../icon.svg">
+<style>
+:root{color-scheme:light dark;--accent:#0f766e;--bg:#fff;--fg:#17181c;--soft:#5a5d66;--line:#e3e4e8}
+@media (prefers-color-scheme:dark){:root{--accent:color-mix(in oklab,#0f766e 45%,#fff);--bg:#121317;--fg:#eceded;--soft:#a5a8b1;--line:#2b2d34}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1.0625rem/1.6 system-ui,sans-serif}
+main,header,footer{max-width:42rem;margin:0 auto;padding:0 1.25rem}header{display:flex;align-items:center;gap:.75rem;padding-top:2rem}
+header img{width:2.5rem;height:2.5rem;border-radius:.5rem}header a.name{color:inherit;font-weight:600;text-decoration:none}header a.lang{margin-left:auto}
+h1{font-size:clamp(1.75rem,1.3rem + 2vw,2.5rem);line-height:1.15;letter-spacing:-.02em;margin:2.5rem 0 1rem;text-wrap:balance}
+h2{font-size:1.25rem;line-height:1.3;margin:2.5rem 0 .5rem}h3{font-size:1.0625rem;margin:1.25rem 0 .25rem}p{margin:.5rem 0;text-wrap:pretty}ul{padding-left:1.25rem}li{margin:.25rem 0}
+a{color:var(--accent);text-underline-offset:.2em}a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:.25rem}
+a.open{display:inline-block;margin:1.25rem 0;padding:.75rem 1.25rem;border-radius:.625rem;background:var(--accent);color:var(--bg);font-weight:600;text-decoration:none}
+footer{margin-top:3rem;padding-top:1.25rem;padding-bottom:3rem;border-top:1px solid var(--line);color:var(--soft)}
+</style>
+</head>
+<body>
+<header><img src="../icon.svg" alt="" width="40" height="40"><a class="name" href="../">Release notes finder</a><a class="lang" hreflang="fr" lang="fr" href="fr/">En français</a></header>
+<main>
+<h1>Read what changed before you upgrade an npm package</h1>
+<p>A dependency moves from 4.2 to 5.1, and you want to know what that means for your project. The answer is usually spread over a dozen GitHub releases, a changelog file and a list of commits. Release notes finder puts them on one page.</p>
+<p>You type the name of a package, pick the version you have and the version you want, and read everything published in between, oldest first. It is meant for anyone who keeps a JavaScript project up to date, or who reviews the pull requests that do.</p>
+<p><a class="open" href="../">Open Release notes finder</a></p>
+<h2>Comparing two versions</h2>
+<p>Search for a package, or paste its npm address or something like react@18.2.0. Open the comparison and choose the two versions. The page shows the commits and the files that changed between them, followed by each release note.</p>
+<p>If you only want the notes, there is a view without the commits, and another that places the notes of the two versions side by side. The address of the page keeps your choice, so you can paste it in a pull request and your colleague sees the same comparison.</p>
+<h2>Browsing one package</h2>
+<p>Without comparing anything, you can list the versions of a package, filter them by major, minor or patch, keep only the latest of each major, and show or hide prereleases. Selecting a version opens its release note in a tab. The changelog file of the repository can be read in the app too.</p>
+<h2>What it needs, and what stays with you</h2>
+<p>There is no account and no server behind the app. Your browser asks npm and GitHub directly, so both see the names of the packages you look up. Your ten latest searches are stored in the browser and you can remove them.</p>
+<p>GitHub limits how many requests an anonymous visitor can make in an hour. When you reach that limit the app stops, says when it can continue, and lets you resume. To go further you can enter a personal access token: it is sent only to GitHub, kept in the memory of the tab, and gone when you reload.</p>
+<h2>What it can miss</h2>
+<ul>
+<li>Projects name their releases in different ways. The app tries the usual forms, and an unusual one may not be found.</li>
+<li>In a repository that holds several packages, the commits and files cover the whole repository. The page says so.</li>
+<li>GitHub gives at most 300 changed files for a comparison. Beyond that, a notice links to the full diff.</li>
+<li>A version without a note does not mean that nothing changed. The app tells apart an empty note, a tag without a release and a repository it cannot read.</li>
+</ul>
+<h2>Questions</h2>
+<h3>Does it work for private packages?</h3>
+<p>No. It reads the public npm registry, and private registries are not supported.</p>
+<h3>Does it summarize the changes?</h3>
+<p>No. It shows the text written by the maintainers and the data given by GitHub, without rewriting them.</p>
+<h3>What if the package is not hosted on GitHub?</h3>
+<p>You can still browse its versions, but release notes, commits and changelog come from GitHub and will be missing.</p>
+<h3>Can I link to a comparison?</h3>
+<p>Yes. Use the Copy link button, or write the address yourself, for example ?q=react&amp;from=18.0.0&amp;to=18.2.0 after the address of the app.</p>
+</main>
+<footer>
+<p><a href="https://github.com/maxgfr/release-notes-finder">Source code on GitHub</a>. Made by <a href="https://maxgfr.fr/">Maxime Golfier</a>.</p>
+<p>Other apps: <a href="https://devkit.maxgfr.fr/">devkit</a>, <a href="https://codeindex.maxgfr.fr/">codeindex</a>, <a href="https://awesome-stars.maxgfr.fr/">Awesome Stars</a>.</p>
+</footer>
+</body>
+</html>
