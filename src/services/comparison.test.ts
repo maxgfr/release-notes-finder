@@ -115,6 +115,20 @@ it("compares the tags when npm recorded a commit that was never pushed", async (
   );
   expect(data).toMatchObject({ base: "v1.0.0", head: "v2.0.0" });
 });
+it("compares a commit with a tag when only one of the two commits was never pushed", async () => {
+  global.fetch = jest.fn(async (url: RequestInfo | URL) => {
+    const address = String(url);
+    if (address.includes(`/compare/${base}...v2.0.0`)) return ok(result);
+    if (address.endsWith("/releases/tags/v2.0.0"))
+      return ok({ tag_name: "v2.0.0", body: "" });
+    if (address.endsWith("/repos/owner/repo")) return ok({});
+    return { ok: false, status: 404 } as Response;
+  });
+  expect(await service().compare(pkg, "1.0.0", "2.0.0")).toMatchObject({
+    base,
+    head: "v2.0.0",
+  });
+});
 it("says that commits or files are missing from what GitHub sent", async () => {
   global.fetch = jest.fn(async () =>
     ok({ ...result, total_commits: 2, files: undefined }),

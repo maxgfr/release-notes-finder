@@ -90,9 +90,39 @@ export class ComparisonService {
         error.kind !== "missing"
       )
         throw error;
-      base = await resolveTag(from);
-      head = await resolveTag(to);
-      answer = await request();
+      let failure = error;
+      const tagOf = async (version: string) => {
+        try {
+          return await resolveTag(version);
+        } catch (missing) {
+          if (!(missing instanceof ApiError) || missing.kind !== "missing")
+            throw missing;
+          failure = missing;
+          return undefined;
+        }
+      };
+      const tags = [await tagOf(from), await tagOf(to)];
+      const commits = [pkg.gitHeads?.[from], pkg.gitHeads?.[to]];
+      // Only one of the two commits may be the lost one.
+      const pairs = [
+        [tags[0], tags[1]],
+        [commits[0], tags[1]],
+        [tags[0], commits[1]],
+      ].filter(
+        (pair): pair is [string, string] =>
+          !!pair[0] && !!pair[1] && (pair[0] !== base || pair[1] !== head),
+      );
+      for (const pair of pairs) {
+        [base, head] = pair;
+        try {
+          answer = await request();
+          break;
+        } catch (missing) {
+          if (!(missing instanceof ApiError) || missing.kind !== "missing")
+            throw missing;
+        }
+      }
+      if (answer === undefined) throw failure;
     }
     const range = rangeOf();
     const data = record(answer);
