@@ -135,9 +135,9 @@ function checkValidServiceWorker(swUrl: string, config?: Config) {
 
 export function unregister() {
   if ("serviceWorker" in navigator) {
-    // Every project page of maxgfr.github.io shares one origin: `ready` would hand back the worker of
-    // another site whose scope covers this page (one registered at "/"), and unregister it. Only a
-    // worker scoped to this app's own path is ours to remove.
+    // An origin can be shared, as maxgfr.github.io was before this site had its own domain: `ready` would
+    // hand back the worker of another site whose scope covers this page (one registered at "/"), and
+    // unregister it. Only a worker scoped to this app's own path is ours to remove.
     const ownScope = new URL(`${process.env.PUBLIC_URL}/`, window.location.href).href
     navigator.serviceWorker
       .getRegistrations()

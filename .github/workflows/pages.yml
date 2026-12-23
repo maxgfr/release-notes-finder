@@ -25,7 +25,6 @@ jobs:
       - run: yarn build
         env:
           CI: true
-          PUBLIC_URL: /release-notes-finder
       - name: Publish the validated revision
         run: node scripts/deploy-pages.cjs
         env:

@@ -13,10 +13,7 @@ const types = {
 };
 http
   .createServer((req, res) => {
-    const route = new URL(req.url, "http://localhost").pathname.replace(
-      /^\/release-notes-finder(?=\/)/,
-      "",
-    );
+    const route = new URL(req.url, "http://localhost").pathname;
     const file = path.resolve(
       root,
       "." + (route.endsWith("/") ? route + "index.html" : route),

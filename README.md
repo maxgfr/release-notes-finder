@@ -2,7 +2,7 @@
 
 Browse npm package versions and their GitHub release notes, or read the changes between two versions.
 
-[Open the app](https://maxgfr.github.io/release-notes-finder/)
+[Open the app](https://release-notes-finder.maxgfr.fr/)
 
 ## Features
 

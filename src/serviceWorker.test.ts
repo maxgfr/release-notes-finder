@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 it("unregisters only this app's own worker, never another site's on the shared origin", async () => {
-  // As built for GitHub Pages ("homepage": "."), served under the repository's path.
+  // As built ("homepage": "."), served under a path of an origin it shares.
   env.PUBLIC_URL = ".";
   window.history.replaceState({}, "", "/release-notes-finder/?q=react");
   const own = registration(`${window.location.origin}/release-notes-finder/`);

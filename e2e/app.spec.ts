@@ -130,9 +130,7 @@ test("loads comparison links, both views, empty notes and browser navigation", a
   page,
 }) => {
   await mockApis(page);
-  await page.goto(
-    "/release-notes-finder/?q=example&from=1.0.0&to=1.3.0&view=range",
-  );
+  await page.goto("/?q=example&from=1.0.0&to=1.3.0&view=range");
   await expect(
     page.getByRole("heading", { name: "Compare versions" }),
   ).toBeVisible();
