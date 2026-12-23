@@ -13,7 +13,7 @@ import {
 import { PackageData } from "../domain/package";
 import { GitComparison, CompareLoader } from "../services/comparison";
 import { errorMessage, isAbort } from "../services/client";
-import { Loading } from "./ReleasePanel";
+import { Loading } from "./Deferred";
 export function RepositoryChanges({
   pkg,
   from,

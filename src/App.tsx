@@ -15,7 +15,7 @@ import { SearchInput } from "./components/SearchInput";
 import { SearchHistory } from "./components/SearchHistory";
 import { PackageTabs } from "./components/PackageTabs";
 import { GithubSettings } from "./components/GithubSettings";
-import { Loading } from "./components/ReleasePanel";
+import { Loading } from "./components/Deferred";
 import { useSearchHistory } from "./hooks/useSearchHistory";
 import { useNpmSearch } from "./hooks/useNpmSearch";
 import { usePackageSearch } from "./hooks/usePackageSearch";

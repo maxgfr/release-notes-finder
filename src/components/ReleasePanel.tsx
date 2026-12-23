@@ -1,14 +1,8 @@
-import { lazy, Suspense } from "react";
-import { Box, Button, Link, Spinner, Text } from "@chakra-ui/react";
+import { Box, Button, Link, Text } from "@chakra-ui/react";
 import { Resource } from "../hooks/usePackageSearch";
 import { ReleaseNotes } from "../services/releases";
-export const MarkdownContent = lazy(() => import("./MarkdownContent"));
-export const Loading = ({ label = "Loading…" }: { label?: string }) => (
-  <Text role="status" py={4}>
-    <Spinner size="sm" mr={2} />
-    {label}
-  </Text>
-);
+import { deferred, Loading } from "./Deferred";
+export const MarkdownContent = deferred(() => import("./MarkdownContent"));
 export function ReleasePanel({
   resource,
   onRetry,
@@ -43,9 +37,7 @@ export function ReleasePanel({
         </Link>
       )}
       {notes.status === "notes" ? (
-        <Suspense fallback={<Loading />}>
-          <MarkdownContent body={notes.body} baseUrl={notes.baseUrl} />
-        </Suspense>
+        <MarkdownContent body={notes.body} baseUrl={notes.baseUrl} />
       ) : (
         <Text role="status">
           {notes.status === "empty"

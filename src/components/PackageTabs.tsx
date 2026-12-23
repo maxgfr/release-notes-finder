@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import {
   Box,
   Button,
@@ -18,10 +18,13 @@ import { Resource } from "../hooks/usePackageSearch";
 import { Changelog, ReleaseNotes } from "../services/releases";
 import { FilterTab } from "./FilterTab";
 import { PackageInfo } from "./PackageInfo";
-import { ReleasePanel, MarkdownContent, Loading } from "./ReleasePanel";
+import { ReleasePanel, MarkdownContent } from "./ReleasePanel";
+import { deferred, Loading } from "./Deferred";
 import { CompareLoader } from "../services/comparison";
-const Comparison = lazy(() =>
-  import("./Comparison").then((module) => ({ default: module.Comparison })),
+const Comparison = deferred(
+  () =>
+    import("./Comparison").then((module) => ({ default: module.Comparison })),
+  "Loading comparison…",
 );
 interface Props {
   compareVersions: CompareLoader;
@@ -111,17 +114,15 @@ export function PackageTabs(props: Props) {
         </TabPanel>
         <TabPanel px={{ base: 0, md: 4 }}>
           {active === "compare" && (
-            <Suspense fallback={<Loading label="Loading comparison…" />}>
-              <Comparison
-                pkg={pkg}
-                compareVersions={props.compareVersions}
-                navigation={props.navigation}
-                onNavigate={props.onNavigate}
-                notes={notes}
-                load={loadRelease}
-                authRevision={authRevision}
-              />
-            </Suspense>
+            <Comparison
+              pkg={pkg}
+              compareVersions={props.compareVersions}
+              navigation={props.navigation}
+              onNavigate={props.onNavigate}
+              notes={notes}
+              load={loadRelease}
+              authRevision={authRevision}
+            />
           )}
         </TabPanel>
         {props.openVersions.map((version) => (
@@ -160,12 +161,10 @@ export function PackageTabs(props: Props) {
                 >
                   View changelog on GitHub
                 </Link>
-                <Suspense fallback={<Loading />}>
-                  <MarkdownContent
-                    body={changelog.data.body}
-                    baseUrl={changelog.data.baseUrl}
-                  />
-                </Suspense>
+                <MarkdownContent
+                  body={changelog.data.body}
+                  baseUrl={changelog.data.baseUrl}
+                />
               </>
             ) : (
               <Text>
