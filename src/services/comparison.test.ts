@@ -115,3 +115,17 @@ it("compares the tags when npm recorded a commit that was never pushed", async (
   );
   expect(data).toMatchObject({ base: "v1.0.0", head: "v2.0.0" });
 });
+it("says that commits or files are missing from what GitHub sent", async () => {
+  global.fetch = jest.fn(async () =>
+    ok({ ...result, total_commits: 2, files: undefined }),
+  );
+  expect(await service().compare(pkg, "1.0.0", "2.0.0")).toMatchObject({
+    commitsMissing: true,
+    filesMissing: true,
+  });
+  global.fetch = jest.fn(async () => ok(result));
+  expect(await service().compare(pkg, "1.0.0", "2.0.0")).toMatchObject({
+    commitsMissing: false,
+    filesMissing: false,
+  });
+});

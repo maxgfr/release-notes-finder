@@ -24,6 +24,9 @@ export interface GitComparison {
   commits: CommitChange[];
   files: FileChange[];
   filesMayBeTruncated: boolean;
+  /** GitHub sent fewer commits than it counted, or no list of files at all. */
+  commitsMissing: boolean;
+  filesMissing: boolean;
   nextPage?: number;
 }
 export type CompareLoader = (
@@ -146,6 +149,10 @@ export class ComparisonService {
       commits,
       files,
       filesMayBeTruncated: files.length >= 300,
+      commitsMissing:
+        commits.length < Math.min(100, data.total_commits - (page - 1) * 100),
+      // Later pages never carry them.
+      filesMissing: page === 1 && !Array.isArray(data.files),
       nextPage: page * 100 < data.total_commits ? page + 1 : undefined,
     };
   }

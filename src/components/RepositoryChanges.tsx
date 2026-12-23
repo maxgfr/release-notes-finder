@@ -54,6 +54,8 @@ export function RepositoryChanges({
                 ...next,
                 files: previous.files,
                 filesMayBeTruncated: previous.filesMayBeTruncated,
+                filesMissing: previous.filesMissing,
+                commitsMissing: previous.commitsMissing || next.commitsMissing,
                 commits: Array.from(
                   new Map(
                     [...previous.commits, ...next.commits].map((commit) => [
@@ -108,8 +110,9 @@ export function RepositoryChanges({
           <HStack flexWrap="wrap" mb={4}>
             <Text>
               {result.totalCommits.toLocaleString()} commits ·{" "}
-              {result.files.length}
-              {result.filesMayBeTruncated ? "+" : ""} changed files
+              {result.filesMissing
+                ? "changed files not listed"
+                : `${result.files.length}${result.filesMayBeTruncated ? "+" : ""} changed files`}
             </Text>
             <Link
               href={result.url}
@@ -120,6 +123,12 @@ export function RepositoryChanges({
               View full diff on GitHub
             </Link>
           </HStack>
+          {(result.commitsMissing || result.filesMissing) && (
+            <Text mb={4} role="status">
+              GitHub sent only part of this comparison. Use the full diff link
+              to see all of it.
+            </Text>
+          )}
           {result.status === "identical" && (
             <Text mb={4}>
               Both versions point to the same Git history. Package contents or
@@ -160,7 +169,7 @@ export function RepositoryChanges({
               {result.totalCommits})
             </Button>
           )}
-          <Box as="details">
+          <Box as="details" hidden={result.filesMissing}>
             <Box as="summary" cursor="pointer" fontWeight="semibold" py={2}>
               Changed files ({result.files.length}
               {result.filesMayBeTruncated ? "+" : ""})
