@@ -61,8 +61,7 @@ function MarkdownContent({ body, baseUrl }: { body: string; baseUrl: string }) {
       </ReactMarkdown>
       {rest > 0 && !whole && (
         <Button mt={6} onClick={() => setWhole(true)}>
-          Show older entries ({Math.ceil(rest / 1000).toLocaleString("en-US")}{" "}
-          KB more)
+          Show the rest ({rest.toLocaleString("en-US")} more characters)
         </Button>
       )}
     </Box>

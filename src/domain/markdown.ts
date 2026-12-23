@@ -30,7 +30,7 @@ export const resolveMarkdownUrl = (
   }
 };
 
-/** Enough for the longest release note GitHub accepts (125,000 characters). */
+/** In characters: enough for the longest release note GitHub accepts (125,000). */
 const FIRST_PART = 150000;
 
 /**

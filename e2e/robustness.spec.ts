@@ -75,7 +75,7 @@ test("a token with a space in it is refused before it is used", async ({
   await expect(page.getByText(/This is not a GitHub token/)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Use token" })).toBeEnabled();
 });
-test("a long changelog opens on its newest entries, the rest on request", async ({
+test("a long changelog opens on its beginning, and says how much is left", async ({
   page,
 }) => {
   const body =
@@ -97,7 +97,9 @@ test("a long changelog opens on its newest entries, the rest on request", async 
   ).toHaveAttribute("href", "https://example.com/pr");
   const headings = page.getByRole("heading", { name: /^1\.\d+\.0$/ });
   expect(await headings.count()).toBeLessThan(1000);
-  await page.getByRole("button", { name: /^Show older entries/ }).click();
+  await page
+    .getByRole("button", { name: /^Show the rest \([\d,]+ more characters\)$/ })
+    .click();
   await expect(headings).toHaveCount(1000);
 });
 test("unbroken text from a package or a commit stays inside a narrow page", async ({
