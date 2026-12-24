@@ -115,3 +115,21 @@ it("notices that a private repository is out of reach once the token is removed"
     kind: "repository",
   });
 });
+it("asks GitHub again after an answer that was not a release or a tag", async () => {
+  const answers = [ok({}), ok({ tag_name: "v1.0.0", body: "# Notes" })];
+  global.fetch = jest.fn(async () => answers.shift()!);
+  const service = new ReleaseService(new ApiClient());
+  await expect(service.release(pkg, "1.0.0")).rejects.toMatchObject({
+    kind: "invalid",
+  });
+  expect((await service.release(pkg, "1.0.0")).status).toBe("notes");
+
+  const tags = [ok({}), ok({ object: { sha: "commit" } })];
+  global.fetch = jest.fn(async (url: RequestInfo | URL) =>
+    String(url).includes("/git/ref/tags/") ? tags.shift()! : missing,
+  );
+  await expect(service.release(pkg, "1.1.0")).rejects.toMatchObject({
+    kind: "invalid",
+  });
+  expect((await service.release(pkg, "1.1.0")).status).toBe("tag-only");
+});

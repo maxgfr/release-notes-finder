@@ -143,3 +143,18 @@ it("says that commits or files are missing from what GitHub sent", async () => {
     filesMissing: false,
   });
 });
+it.each([
+  ["not a comparison", {}],
+  ["cut inside a commit", { ...result, commits: [{ sha: head }] }],
+  ["without its commits", { ...result, commits: [] }],
+])("asks GitHub again after an answer %s", async (_, broken) => {
+  const answers = [ok(broken), ok(result)];
+  global.fetch = jest.fn(async () => answers.shift()!);
+  const comparisons = service();
+  await expect(
+    comparisons.compare(pkg, "1.0.0", "2.0.0"),
+  ).rejects.toMatchObject({ kind: "invalid" });
+  expect(
+    (await comparisons.compare(pkg, "1.0.0", "2.0.0")).commits,
+  ).toHaveLength(1);
+});

@@ -64,18 +64,17 @@ export class ReleaseService {
     for (const index of order) {
       const tag = formats[index];
       if (!tag) continue;
+      const address = `${root}/releases/tags/${encodeURIComponent(tag)}`;
       try {
-        const data = record(
-          await this.client.get(
-            `${root}/releases/tags/${encodeURIComponent(tag)}`,
-            signal,
-          ),
-        );
-        if (typeof data.tag_name !== "string")
+        const data = record(await this.client.get(address, signal));
+        if (typeof data.tag_name !== "string") {
+          // Kept, a broken answer would be what every retry reads again.
+          this.client.clear(address);
           throw new ApiError(
             "GitHub returned invalid release data. Try again.",
             "invalid",
           );
+        }
         this.formats.set(pkg.packageName, index);
         this.reachable.set(repo.url, this.client.access);
         const body = text(data.body);
@@ -95,18 +94,16 @@ export class ReleaseService {
     for (const index of order) {
       const tag = formats[index];
       if (!tag) continue;
+      const address = `${root}/git/ref/tags/${encodeURIComponent(tag)}`;
       try {
-        const data = record(
-          await this.client.get(
-            `${root}/git/ref/tags/${encodeURIComponent(tag)}`,
-            signal,
-          ),
-        );
-        if (!data.object)
+        const data = record(await this.client.get(address, signal));
+        if (!data.object) {
+          this.client.clear(address);
           throw new ApiError(
             "GitHub returned invalid tag data. Try again.",
             "invalid",
           );
+        }
         this.formats.set(pkg.packageName, index);
         this.reachable.set(repo.url, this.client.access);
         return {

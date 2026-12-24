@@ -73,11 +73,14 @@ export class ComparisonService {
     let head = refs?.head || (await resolve(to));
     const rangeOf = () =>
       `${encodeURIComponent(base)}...${encodeURIComponent(head)}`;
-    const request = () =>
-      this.client.get(
-        `https://api.github.com/repos/${repo.owner}/${repo.name}/compare/${rangeOf()}?per_page=100&page=${page}`,
-        signal,
-      );
+    const address = () =>
+      `https://api.github.com/repos/${repo.owner}/${repo.name}/compare/${rangeOf()}?per_page=100&page=${page}`;
+    const request = () => this.client.get(address(), signal);
+    const invalid = (message: string) => {
+      // Kept, a broken answer would be what every retry reads again.
+      this.client.clear(address());
+      return new ApiError(message, "invalid");
+    };
     let answer: unknown;
     try {
       answer = await request();
@@ -131,19 +134,13 @@ export class ComparisonService {
       !["ahead", "behind", "diverged", "identical"].includes(data.status) ||
       typeof data.total_commits !== "number"
     )
-      throw new ApiError(
-        "GitHub returned invalid comparison data. Try again.",
-        "invalid",
-      );
+      throw invalid("GitHub returned invalid comparison data. Try again.");
     const commits = data.commits.map((value: unknown) => {
       const item = record(value);
       const commit = record(item.commit);
       const sha = text(item.sha);
       if (!sha || !text(commit.message))
-        throw new ApiError(
-          "GitHub returned an incomplete commit. Try again.",
-          "invalid",
-        );
+        throw invalid("GitHub returned an incomplete commit. Try again.");
       return {
         sha,
         title: text(commit.message).split("\n")[0],
@@ -166,9 +163,8 @@ export class ComparisonService {
       },
     );
     if (data.total_commits > (page - 1) * 100 && commits.length === 0)
-      throw new ApiError(
+      throw invalid(
         "GitHub returned an incomplete comparison page. Try again.",
-        "invalid",
       );
     return {
       base,
