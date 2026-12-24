@@ -2,6 +2,8 @@
 
 Browse npm package versions and their GitHub release notes, or read the changes between two versions.
 
+[![Demo: the versions of an npm package are listed, one is opened to read its notes, then all the notes between two versions are shown in order](docs/demo.webp)](https://release-notes-finder.maxgfr.fr/)
+
 [Open the app](https://release-notes-finder.maxgfr.fr/)
 
 ## Features
