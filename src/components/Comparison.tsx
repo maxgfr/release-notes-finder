@@ -281,7 +281,14 @@ export function Comparison({
                 ) : (
                   <ReleasePanel
                     resource={notes[version]}
-                    onRetry={() => void loadBatch([version], true)}
+                    onRetry={() => {
+                      // A second batch would end the one that is loading the other versions.
+                      if (running)
+                        load(version, true).catch(() => {
+                          /* The version panel owns the error. */
+                        });
+                      else void loadBatch([version], true);
+                    }}
                   />
                 )}
               </VStack>
