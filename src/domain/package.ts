@@ -107,7 +107,8 @@ export function parsePackageInput(value: string): {
   const version = source.slice(at + 1).trim();
   return {
     name: source.slice(0, at),
-    version: valid(version) ? version : "",
+    // npm takes react@v18.2.0 too, but lists its versions without the prefix.
+    version: valid(version) ? version.replace(/^[\s=v]+/, "") : "",
   };
 }
 export function normalizePackage(

@@ -138,6 +138,7 @@ it.each([
   [" @babel/core ", "@babel/core", ""],
   ["react@18.2.0", "react", "18.2.0"],
   ["@babel/core@7.0.0", "@babel/core", "7.0.0"],
+  ["react@v18.2.0", "react", "18.2.0"],
   ["react@latest", "react", ""],
   ["https://www.npmjs.com/package/react", "react", ""],
   ["npmjs.com/package/@babel/core/", "@babel/core", ""],
