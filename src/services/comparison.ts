@@ -106,11 +106,11 @@ export class ComparisonService {
       };
       const tags = [await tagOf(from), await tagOf(to)];
       const commits = [pkg.gitHeads?.[from], pkg.gitHeads?.[to]];
-      // Only one of the two commits may be the lost one.
+      // Only one of the two commits may be the lost one: a tag can be elsewhere, so the other stays.
       const pairs = [
-        [tags[0], tags[1]],
         [commits[0], tags[1]],
         [tags[0], commits[1]],
+        [tags[0], tags[1]],
       ].filter(
         (pair): pair is [string, string] =>
           !!pair[0] && !!pair[1] && (pair[0] !== base || pair[1] !== head),

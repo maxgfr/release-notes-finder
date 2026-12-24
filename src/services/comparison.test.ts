@@ -129,6 +129,20 @@ it("compares a commit with a tag when only one of the two commits was never push
     head: "v2.0.0",
   });
 });
+it("keeps the commit npm recorded when only the other one was never pushed, whatever its tag says", async () => {
+  global.fetch = jest.fn(async (url: RequestInfo | URL) => {
+    const address = String(url);
+    if (address.includes(`...${head}`))
+      return { ok: false, status: 404 } as Response;
+    if (address.includes("/compare/")) return ok(result);
+    return ok({ tag_name: address.split("/").pop(), body: "" });
+  });
+  // v1.0.0 exists and may point elsewhere: npm says which commit was published.
+  expect(await service().compare(pkg, "1.0.0", "2.0.0")).toMatchObject({
+    base,
+    head: "v2.0.0",
+  });
+});
 it("says that commits or files are missing from what GitHub sent", async () => {
   global.fetch = jest.fn(async () =>
     ok({ ...result, total_commits: 2, files: undefined }),
